@@ -1,0 +1,155 @@
+import { test, expect, type Page } from '@playwright/test'
+import type { components } from '../src/shared/api/schema.js'
+
+type User = components['schemas']['CurrentUserResponseDto']
+const email = 'dev@example.test'
+const password = 'ExamplePass123'
+
+async function account(page: Page, step: User['onboardingStep'], signedIn = true) {
+  const user: User = {
+    id: '1',
+    email,
+    username: step === 'Username' ? null : 'ada_dev',
+    role: 'user',
+    onboardingStep: step,
+  }
+  const skips: string[] = []
+  let verified = signedIn
+  const session = { accessToken: 'test-session' }
+
+  await page.route('**/api/auth/refresh', (route) =>
+    signedIn ? route.fulfill({ json: session }) : route.fulfill({ status: 401 }),
+  )
+  await page.route('**/api/auth/register', (route) => route.fulfill({ json: '1' }))
+  await page.route('**/api/auth/verify-email', (route) => {
+    verified = route.request().postDataJSON().token === 'test-link'
+    return route.fulfill({ status: verified ? 204 : 400 })
+  })
+  await page.route('**/api/auth/login', (route) => {
+    signedIn = verified
+    return signedIn
+      ? route.fulfill({ json: session })
+      : route.fulfill({ status: 403, json: { code: 'email_not_verified' } })
+  })
+  await page.route('**/api/auth/me', (route) => route.fulfill({ json: user }))
+  await page.route('**/api/projects?*', (route) =>
+    route.fulfill({ json: { items: [], totalCount: 0, page: 1, pageSize: 12 } }),
+  )
+  await page.route('**/api/profile/username', (route) => {
+    const { username } = route.request().postDataJSON()
+    if (username === 'taken')
+      return route.fulfill({ status: 409, json: { code: 'username_taken' } })
+    user.username = username
+    user.onboardingStep = 'GeneralInfo'
+    return route.fulfill({ json: { username } })
+  })
+  await page.route('**/api/profile/onboarding/skip', (route) => {
+    const { step } = route.request().postDataJSON()
+    skips.push(step)
+    user.onboardingStep = step === 'GeneralInfo' ? 'SocialProfiles' : 'Completed'
+    return route.fulfill({ status: 204 })
+  })
+  return { user, skips }
+}
+
+async function signIn(page: Page) {
+  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByRole('button', { name: 'Sign in' }).click()
+}
+
+test('registration requires email verification, then onboarding can wait', async ({ page }) => {
+  await account(page, 'Username', false)
+  await page.goto('/register')
+  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByLabel('Password', { exact: true }).fill(password)
+  await page.getByLabel('Confirm password').fill(password)
+  await page.getByRole('button', { name: 'Send verification email' }).click()
+  await expect(page.getByRole('heading', { name: 'Check your inbox' })).toBeVisible()
+
+  await page.getByText('Already verified? Sign in').click()
+  await signIn(page)
+  await expect(page.getByRole('alert')).toContainText('Verify your email')
+  await expect(page.getByText('Skip onboarding for now')).toHaveCount(0)
+
+  await page.goto('/verify-email?token=test-link')
+  await page.getByRole('button', { name: 'Verify email' }).click()
+  await expect(page.getByRole('status')).toContainText('Email verified')
+  await signIn(page)
+  await page.getByText('Skip onboarding for now').click()
+  await expect(page).toHaveURL(/\/projects$/)
+  await expect(page.getByRole('heading', { name: 'Find your next project' })).toBeVisible()
+  await page.getByRole('link', { name: 'Profile', exact: true }).click()
+  await expect(page.getByText('0 of 3 steps complete')).toBeVisible()
+})
+
+test('finish later preserves the current step, and skipping advances only optional steps', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  const { skips } = await account(page, 'Username')
+  await page.goto('/profile')
+  await page.getByText('Continue onboarding').click()
+  await expect(page.getByRole('button', { name: 'Skip step' })).toHaveCount(0)
+  await page.getByLabel('Username', { exact: true }).fill('taken')
+  await page.getByText('Save and continue').click()
+  await expect(page.getByRole('alert')).toContainText('taken')
+
+  await page.getByLabel('Username', { exact: true }).fill('ada_dev')
+  await page.getByText('Save and continue').click()
+  await expect(page.getByLabel('First name')).toBeVisible()
+  await page.getByText('Finish later').click()
+  await page.reload()
+  await expect(page.getByText('1 of 3 steps complete')).toBeVisible()
+  await page.getByText('Continue onboarding').click()
+  await expect(page.getByLabel('First name')).toBeVisible()
+  expect(skips).toEqual([])
+
+  await page.getByText('Skip step').click()
+  await expect(page.getByRole('heading', { name: 'Add social links' })).toBeVisible()
+  await page.getByText('Finish later').click()
+  await expect(page.getByText('2 of 3 steps complete')).toBeVisible()
+  await page.getByText('Continue onboarding').click()
+  await page.getByText('Skip step').click()
+  await expect(page.getByText('3 of 3 steps complete')).toBeVisible()
+  await expect(page.getByText('Continue onboarding')).toHaveCount(0)
+  expect(skips).toEqual(['GeneralInfo', 'SocialProfiles'])
+})
+
+test('saving optional fields completes the profile without skipping', async ({ page }) => {
+  const { user, skips } = await account(page, 'GeneralInfo')
+  await page.route('**/api/profile/general-info', (route) => {
+    user.onboardingStep = 'SocialProfiles'
+    return route.fulfill({ json: {} })
+  })
+  await page.route('**/api/profile/social-profiles', (route) => {
+    user.onboardingStep = 'Completed'
+    return route.fulfill({ json: {} })
+  })
+  await page.goto('/onboarding')
+  await page.getByLabel('First name').fill('Ada')
+  const info = page.waitForRequest('**/api/profile/general-info')
+  await page.getByText('Save and continue').click()
+  expect((await info).postDataJSON().firstName).toBe('Ada')
+
+  await page.getByLabel('Name', { exact: true }).fill('Portfolio')
+  await page.getByLabel('URL', { exact: true }).fill('https://example.test')
+  const links = page.waitForRequest('**/api/profile/social-profiles')
+  await page.getByRole('button', { name: 'Finish onboarding' }).click()
+  expect((await links).postDataJSON().socialProfiles).toEqual([
+    { name: 'Portfolio', url: 'https://example.test' },
+  ])
+  await expect(page.getByText('Onboarding complete')).toBeVisible()
+  expect(skips).toEqual([])
+})
+
+test('an expired verification link lets the user request another', async ({ page }) => {
+  await account(page, 'Username', false)
+  await page.route('**/api/auth/resend-verification', (route) => route.fulfill({ status: 202 }))
+  await page.goto('/verify-email?token=expired')
+  await page.getByRole('button', { name: 'Verify email' }).click()
+  await expect(page.getByRole('alert')).toContainText('expired')
+  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByText('Resend verification email').click()
+  await expect(page.getByRole('status')).toContainText('a link will arrive')
+})

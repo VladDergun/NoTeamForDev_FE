@@ -1,14 +1,73 @@
+@import '@fontsource-variable/manrope';
+@import 'tailwindcss';
+@plugin '@tailwindcss/typography';
+@custom-variant dark (&:where(.dark, .dark *));
+@theme inline {
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+}
 :root {
-  font-family: system-ui, sans-serif;
-  color-scheme: light dark;
+  --background: #fafafc;
+  --foreground: #201e31;
+  --card: white;
+  --muted: #f0eff7;
+  --muted-foreground: #615f73;
+  --border: #e3e1ec;
+  --primary: #603de0;
+  --primary-foreground: white;
+}
+.dark {
+  color-scheme: dark;
+  --background: #14131c;
+  --foreground: #f6f5ff;
+  --card: #1f1d2b;
+  --muted: #2a273a;
+  --muted-foreground: #b9b6cd;
+  --border: #393648;
+  --primary: #b3a2ff;
+  --primary-foreground: #171227;
+}
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  button:enabled {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--primary);
+    outline-offset: 3px;
+  }
 }
 
-body {
-  margin: 0;
-}
-
-main {
-  display: grid;
-  min-height: 100dvh;
-  place-items: center;
+@layer components {
+  .account-card {
+    @apply mx-auto mt-3 max-w-md space-y-5 rounded-3xl border bg-card p-6 shadow-sm sm:mt-10 sm:p-8;
+  }
+  .account-card h1 {
+    @apply text-3xl font-extrabold tracking-tight;
+  }
+  .account-link {
+    @apply inline-block text-sm font-bold text-primary hover:underline;
+  }
+  .field {
+    @apply grid gap-2 text-sm font-bold;
+  }
+  .field input,
+  .field textarea {
+    @apply font-normal;
+  }
+  [role='alert'] {
+    @apply text-sm text-red-700 dark:text-red-300;
+  }
 }
