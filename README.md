@@ -5,9 +5,27 @@ profile and onboarding status. Administrators can also preview drafts at `/admin
 
 ## Development
 
-Use Node.js 26 and npm. Run `npm ci`, then `npm run dev` and open http://localhost:5173.
-Start the ASP.NET Core API with its HTTP launch profile on port 5063. Use
-`App__PublicOrigin=http://localhost:5173` on the API so refresh and logout accept the browser origin.
+Use Node.js 26 and npm. Run `npm ci` once after cloning.
+
+### Local HTTPS
+
+1. Run `dotnet dev-certs https --trust` once to trust the ASP.NET Core development certificate.
+2. Set `DEV_HTTPS=true` in the frontend's `.env.local`.
+3. Start or restart the API with the `https` launch profile. It listens on https://localhost:7159
+   and sets `App__PublicOrigin=https://localhost:5173` for refresh, logout and email links.
+4. Run `npm run dev` and open https://localhost:5173.
+
+Vite uses the same development certificate as the local API. It removes the temporary certificate
+and key files after loading them. Builds and previews do not require a certificate.
+
+### Local HTTP
+
+Leave `DEV_HTTPS` unset or set it to `false`. Start the API with the `http` launch profile on
+port 5063 and set `App__PublicOrigin=http://localhost:5173` on the API. Run `npm run dev` and
+open http://localhost:5173.
+
+### API proxy
+
 If your API runs elsewhere, set `API_ORIGIN` in the frontend's `.env.local`.
 
 Vite proxies `/api` in development. In production serve the built `dist/` directory over HTTPS,
