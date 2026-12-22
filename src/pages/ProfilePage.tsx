@@ -1,7 +1,11 @@
-import { ArrowRight, CircleCheck, UserRound } from 'lucide-react'
+import { ArrowRight, CircleCheck, Eye, Pencil } from 'lucide-react'
 import { Link, Navigate } from 'react-router'
 import { useSession } from '@/app/session'
 import { Progress } from '@/features/onboarding/Progress'
+import { ProfileDetails, ProfileHeader } from '@/features/profile/ProfileDetails'
+import { hasDetails } from '@/features/profile/profile'
+import { useProfile } from '@/features/profile/queries'
+import type { ProfileSection } from '@/features/profile/save-section'
 import { Button } from '@/shared/components/ui/button'
 
 export function Welcome() {
@@ -34,43 +38,76 @@ export function Welcome() {
 
 export function ProfilePage() {
   const { user } = useSession()
+  const { data: profile, error, isPending, refetch } = useProfile()
   if (!user) return null
-  const complete = user.onboardingStep === 'Completed'
 
   return (
-    <section className="mx-auto mt-3 max-w-xl overflow-hidden rounded-3xl border bg-card shadow-sm sm:mt-10">
-      <div className="flex items-center gap-4 bg-primary/5 p-6 sm:p-8">
-        <div className="grid size-14 shrink-0 place-items-center rounded-2xl bg-primary text-2xl font-extrabold text-primary-foreground">
-          {user.username ? user.username[0].toUpperCase() : <UserRound />}
+    <article className="overflow-hidden rounded-3xl border bg-card shadow-sm">
+      {isPending ? (
+        <p role="status" className="p-6 sm:p-10">
+          Loading your profile…
+        </p>
+      ) : error ? (
+        <div role="alert" className="space-y-4 p-6 sm:p-10">
+          <p>Could not load your profile.</p>
+          <Button onClick={() => void refetch()}>Retry</Button>
         </div>
-        <div className="min-w-0">
-          <h1 className="break-all text-2xl font-extrabold tracking-tight">
-            {user.username ? '@' + user.username : 'Your profile'}
-          </h1>
-          <p className="mt-1 break-all text-sm text-muted-foreground">{user.email}</p>
-        </div>
-      </div>
-      <div className="space-y-7 p-6 sm:p-8">
-        <Progress step={user.onboardingStep} />
-        {complete ? (
-          <div className="flex items-center gap-2 text-sm font-bold text-primary">
-            <CircleCheck size={20} />
-            Onboarding complete
+      ) : (
+        <>
+          <ProfileHeader profile={profile}>
+            <p className="mt-1 break-all text-sm text-muted-foreground">{user.email}</p>
+            <p className="text-sm text-muted-foreground">Only you can see your email</p>
+          </ProfileHeader>
+          <div className="space-y-10 p-6 sm:p-10">
+            {user.onboardingStep !== 'Completed' && (
+              <ContinueOnboarding step={user.onboardingStep} />
+            )}
+            {profile.username && (
+              <>
+                {hasDetails(profile) ? (
+                  <ProfileDetails profile={profile} />
+                ) : (
+                  <p className="text-sm text-muted-foreground">
+                    Your profile is empty. Add a bio, your work or links to tell others about
+                    yourself.
+                  </p>
+                )}
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="outline" asChild>
+                    <Link to="/profile/edit">
+                      <Pencil />
+                      Edit profile
+                    </Link>
+                  </Button>
+                  <Button variant="ghost" asChild>
+                    <Link to={'/users/' + profile.username}>
+                      <Eye />
+                      View public profile
+                    </Link>
+                  </Button>
+                </div>
+              </>
+            )}
           </div>
-        ) : (
-          <>
-            <p className="text-sm text-muted-foreground">
-              Your progress is saved after each step. Continue whenever you’re ready.
-            </p>
-            <Button asChild>
-              <Link to="/onboarding">
-                Continue onboarding
-                <ArrowRight />
-              </Link>
-            </Button>
-          </>
-        )}
-      </div>
+        </>
+      )}
+    </article>
+  )
+}
+
+function ContinueOnboarding({ step }: { step: ProfileSection }) {
+  return (
+    <section className="space-y-5">
+      <Progress step={step} />
+      <p className="text-sm text-muted-foreground">
+        Your progress is saved after each step. Continue whenever you’re ready.
+      </p>
+      <Button asChild>
+        <Link to="/onboarding">
+          Continue onboarding
+          <ArrowRight />
+        </Link>
+      </Button>
     </section>
   )
 }

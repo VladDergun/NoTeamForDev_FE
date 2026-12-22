@@ -1,11 +1,16 @@
 import type { createSession, CurrentUser } from '@/shared/api/client'
-import type { ProfileFields } from './StepFields'
+import type { ProfileFields } from './ProfileInputs'
 
 type Api = ReturnType<typeof createSession>['api']
-export type ActiveStep = Exclude<CurrentUser['onboardingStep'], 'Completed'>
 
-export function saveStep(api: Api, step: ActiveStep, values: ProfileFields) {
-  switch (step) {
+/** Each part of the profile is saved on its own, and onboarding has one step per part. */
+export type ProfileSection = Exclude<CurrentUser['onboardingStep'], 'Completed'>
+
+/** The username is chosen once, during onboarding, and cannot be changed afterwards. */
+export type EditableSection = Exclude<ProfileSection, 'Username'>
+
+export function saveSection(api: Api, section: ProfileSection, values: ProfileFields) {
+  switch (section) {
     case 'Username':
       return api.PUT('/api/profile/username', { body: { username: values.username.trim() } })
     case 'GeneralInfo': {

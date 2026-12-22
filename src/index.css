@@ -51,14 +51,22 @@
 }
 
 @layer components {
+  /* The header and every page share these edges. */
+  .shell {
+    @apply mx-auto w-full max-w-400 px-4 sm:px-8 lg:px-12;
+  }
   .account-card {
-    @apply mx-auto mt-3 max-w-md space-y-5 rounded-3xl border bg-card p-6 shadow-sm sm:mt-10 sm:p-8;
+    @apply mx-auto mt-3 max-w-xl space-y-6 rounded-3xl border bg-card p-6 shadow-sm sm:mt-10 sm:p-10;
   }
   .account-card h1 {
     @apply text-3xl font-extrabold tracking-tight;
   }
   .account-link {
     @apply inline-block text-sm font-bold text-primary hover:underline;
+  }
+  /* Inline, a link would sit right against the button or link before it. */
+  .account-card > .account-link {
+    @apply block w-fit;
   }
   .field {
     @apply grid gap-2 text-sm font-bold;

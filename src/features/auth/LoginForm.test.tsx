@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
 import { expect, it, vi } from 'vitest'
 import { SessionContext } from '@/app/session'
 import { createSession } from '@/shared/api/client'
@@ -11,7 +12,9 @@ it('validates credentials before sending a login request', async () => {
 
   render(
     <SessionContext.Provider value={{ ...createSession(vi.fn()), user: null, login }}>
-      <LoginForm />
+      <MemoryRouter>
+        <LoginForm />
+      </MemoryRouter>
     </SessionContext.Provider>,
   )
 

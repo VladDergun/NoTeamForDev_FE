@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test'
 import type { components } from '../src/shared/api/schema.js'
 
 type User = components['schemas']['CurrentUserResponseDto']
+type Profile = components['schemas']['ProfileResponseDto']
 const email = 'dev@example.test'
 const password = 'ExamplePass123'
 
@@ -12,6 +13,15 @@ async function account(page: Page, step: User['onboardingStep'], signedIn = true
     username: step === 'Username' ? null : 'ada_dev',
     role: 'user',
     onboardingStep: step,
+  }
+  const profile: Omit<Profile, 'username'> = {
+    bio: null,
+    firstName: null,
+    middleName: null,
+    lastName: null,
+    currentOccupation: null,
+    currentCompany: null,
+    socialProfiles: [],
   }
   const skips: string[] = []
   let verified = signedIn
@@ -32,6 +42,17 @@ async function account(page: Page, step: User['onboardingStep'], signedIn = true
       : route.fulfill({ status: 403, json: { code: 'email_not_verified' } })
   })
   await page.route('**/api/auth/me', (route) => route.fulfill({ json: user }))
+  await page.route('**/api/profile', (route) =>
+    route.fulfill({ json: { ...profile, username: user.username } }),
+  )
+  await page.route('**/api/users/*', (route) =>
+    route
+      .request()
+      .url()
+      .endsWith('/' + user.username)
+      ? route.fulfill({ json: { ...profile, username: user.username } })
+      : route.fulfill({ status: 404 }),
+  )
   await page.route('**/api/projects?*', (route) =>
     route.fulfill({ json: { items: [], totalCount: 0, page: 1, pageSize: 12 } }),
   )
@@ -49,7 +70,7 @@ async function account(page: Page, step: User['onboardingStep'], signedIn = true
     user.onboardingStep = step === 'GeneralInfo' ? 'SocialProfiles' : 'Completed'
     return route.fulfill({ status: 204 })
   })
-  return { user, skips }
+  return { user, profile, skips }
 }
 
 async function signIn(page: Page) {
@@ -111,8 +132,8 @@ test('finish later preserves the current step, and skipping advances only option
   await expect(page.getByText('2 of 3 steps complete')).toBeVisible()
   await page.getByText('Continue onboarding').click()
   await page.getByText('Skip step').click()
-  await expect(page.getByText('3 of 3 steps complete')).toBeVisible()
-  await expect(page.getByText('Continue onboarding')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Edit profile' })).toBeVisible()
+  await expect(page.getByText('Profile setup')).toHaveCount(0)
   expect(skips).toEqual(['GeneralInfo', 'SocialProfiles'])
 })
 
@@ -139,7 +160,7 @@ test('saving optional fields completes the profile without skipping', async ({ p
   expect((await links).postDataJSON().socialProfiles).toEqual([
     { name: 'Portfolio', url: 'https://example.test' },
   ])
-  await expect(page.getByText('Onboarding complete')).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Edit profile' })).toBeVisible()
   expect(skips).toEqual([])
 })
 
@@ -152,4 +173,83 @@ test('an expired verification link lets the user request another', async ({ page
   await page.getByLabel('Email', { exact: true }).fill(email)
   await page.getByText('Resend verification email').click()
   await expect(page.getByRole('status')).toContainText('a link will arrive')
+})
+
+test('signing in returns to profile editing, and a saved change shows on the profile', async ({
+  page,
+}) => {
+  const { profile } = await account(page, 'Completed', false)
+  Object.assign(profile, { firstName: 'Ada', currentCompany: 'Old Co' })
+  await page.route('**/api/auth/login', (route) =>
+    route.fulfill({ json: { accessToken: 'test-session' } }),
+  )
+  await page.route('**/api/profile/general-info', (route) => {
+    const info = route.request().postDataJSON()
+    Object.assign(profile, info)
+    return route.fulfill({ json: info })
+  })
+
+  await page.goto('/profile/edit')
+  await signIn(page)
+  await expect(page).toHaveURL(/\/profile\/edit$/)
+  await expect(page.getByLabel('First name')).toHaveValue('Ada')
+
+  await page.getByLabel('Current company').fill('New Co')
+  const form = page.getByRole('form', { name: 'General info' })
+  await form.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByText('General info saved')).toBeVisible()
+
+  await page.getByText('Back to profile').click()
+  await expect(page.getByRole('heading', { name: 'Ada' })).toBeVisible()
+  await expect(page.getByText('New Co')).toBeVisible()
+
+  await page.getByText('View public profile').click()
+  await expect(page).toHaveURL(/\/users\/ada_dev$/)
+  await expect(page.getByText('New Co')).toBeVisible()
+  await expect(page.getByText(email)).toHaveCount(0)
+})
+
+test('a visitor can open a public profile without signing in', async ({ page }) => {
+  const { profile } = await account(page, 'Completed', false)
+  Object.assign(profile, { firstName: 'Ada', bio: 'I build things.' })
+
+  await page.goto('/users/ada_dev')
+  await expect(page.getByRole('heading', { name: 'Ada' })).toBeVisible()
+  await expect(page.getByText('I build things.')).toBeVisible()
+  await expect(page.getByText('Edit profile')).toHaveCount(0)
+
+  await page.goto('/users/nobody')
+  await expect(page.getByRole('alert')).toContainText('Profile not found')
+})
+
+test('a forgotten password can be reset from the emailed link', async ({ page }) => {
+  await account(page, 'Completed', false)
+  await page.route('**/api/auth/forgot-password', (route) => route.fulfill({ status: 202 }))
+  await page.route('**/api/auth/reset-password', (route) =>
+    route.request().postDataJSON().token === 'test-link'
+      ? route.fulfill({ status: 204 })
+      : route.fulfill({ status: 400, body: 'Invalid or expired password reset token.' }),
+  )
+  const choosePassword = async () => {
+    await page.getByLabel('New password', { exact: true }).fill(password)
+    await page.getByLabel('Confirm new password').fill(password)
+    await page.getByRole('button', { name: 'Change password' }).click()
+  }
+
+  await page.goto('/reset-password?token=expired')
+  await choosePassword()
+  await expect(page.getByRole('alert')).toContainText('expired')
+  await page.getByText('Back to sign in').click()
+
+  await page.getByText('Forgot password?').click()
+  // The sign-in page also has an Email field, so wait until the new page has loaded.
+  await expect(page.getByRole('heading', { name: 'Forgot your password?' })).toBeVisible()
+  await page.getByLabel('Email', { exact: true }).fill(email)
+  await page.getByRole('button', { name: 'Send reset link' }).click()
+  await expect(page.getByRole('status')).toContainText('a reset link will arrive')
+
+  await page.goto('/reset-password?token=test-link')
+  await choosePassword()
+  await expect(page.getByRole('status')).toContainText('Password changed')
+  await expect(page).toHaveURL(/\/login$/)
 })

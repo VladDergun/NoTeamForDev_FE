@@ -16,10 +16,19 @@ test.beforeEach(async ({ page }) => {
   )
 })
 
-test('keeps filters in the URL and renders project Markdown without raw HTML', async ({ page }) => {
+test('keeps filters in the URL and renders description blocks without raw HTML', async ({
+  page,
+}) => {
   await page.route('**/api/projects/123', (route) =>
     route.fulfill({
-      json: { ...project, fullDescription: '## Help wanted\n\n<script>alert(1)</script>' },
+      json: {
+        ...project,
+        fullDescription: [
+          { type: 'Header', text: 'Help wanted' },
+          { type: 'Text', text: 'Bring **gloves**.\n\n<script>alert(1)</script>' },
+          { type: 'Code', text: 'npm start', language: 'bash' },
+        ],
+      },
     }),
   )
 
@@ -30,7 +39,42 @@ test('keeps filters in the URL and renders project Markdown without raw HTML', a
 
   await page.getByText('Garden planner').click()
   await expect(page.getByRole('heading', { name: 'Help wanted' })).toBeVisible()
+  await expect(page.locator('article strong')).toHaveText('gloves')
+  await expect(page.locator('article figure')).toContainText('bash')
+  await expect(page.locator('article pre')).toHaveText('npm start')
   await expect(page.locator('article script')).toHaveCount(0)
+  await expect(page.getByRole('button', { name: 'Show more' })).toHaveCount(0)
+})
+
+test('shows a long description in full only on request', async ({ page }) => {
+  const paragraphs = Array.from({ length: 40 }, (_, index) => 'Paragraph ' + (index + 1))
+  await page.route('**/api/projects/123', (route) =>
+    route.fulfill({
+      json: {
+        ...project,
+        fullDescription: [
+          { type: 'Text', text: paragraphs.join('\n\n') },
+          { type: 'Text', text: '[Sign up](https://example.test)' },
+        ],
+      },
+    }),
+  )
+  await page.goto('/projects/123')
+  const last = page.getByText('Paragraph 40')
+  await expect(page.getByText('Paragraph 1', { exact: true })).toBeInViewport()
+
+  await page.getByRole('button', { name: 'Show more' }).click()
+  await last.scrollIntoViewIfNeeded()
+  await expect(last).toBeInViewport()
+
+  await page.getByRole('button', { name: 'Show less' }).click()
+  await expect(page.getByRole('button', { name: 'Show more' })).toBeInViewport()
+  await expect(last).not.toBeInViewport()
+
+  // Moving the focus into the hidden part shows it.
+  await page.getByRole('link', { name: 'Sign up' }).focus()
+  await expect(page.getByRole('button', { name: 'Show less' })).toBeVisible()
+  await expect(last).toBeInViewport()
 })
 
 test('requires authentication before showing drafts and clears access on logout', async ({

@@ -6,10 +6,13 @@ type Credentials = components['schemas']['LoginRequestDto']
 
 export class ApiError extends Error {
   readonly status: number
+  /** The problem details body, if the server sent one. */
+  readonly problem: unknown
 
-  constructor(status: number, message: string) {
+  constructor(status: number, message: string, problem?: unknown) {
     super(message)
     this.status = status
+    this.problem = problem
   }
 }
 

@@ -359,6 +359,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProfileResponseDto"];
+                        "application/json": components["schemas"]["ProfileResponseDto"];
+                        "text/json": components["schemas"]["ProfileResponseDto"];
+                    };
+                };
+                /** @description Unauthorized */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/profile/onboarding/skip": {
         parameters: {
             query?: never;
@@ -819,6 +867,536 @@ export interface paths {
         };
         trace?: never;
     };
+    "/api/projects/{projectId}/teams": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: {
+                    Page?: number | string;
+                    PageSize?: number | string;
+                };
+                header?: never;
+                path: {
+                    projectId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeamPageResponseDto"];
+                        "application/json": components["schemas"]["TeamPageResponseDto"];
+                        "text/json": components["schemas"]["TeamPageResponseDto"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    projectId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["CreateTeamRequestDto"];
+                    "text/json": components["schemas"]["CreateTeamRequestDto"];
+                    "application/*+json": components["schemas"]["CreateTeamRequestDto"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeamResponseDto"];
+                        "application/json": components["schemas"]["TeamResponseDto"];
+                        "text/json": components["schemas"]["TeamResponseDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teams/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeamResponseDto"];
+                        "application/json": components["schemas"]["TeamResponseDto"];
+                        "text/json": components["schemas"]["TeamResponseDto"];
+                    };
+                };
+            };
+        };
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["UpdateTeamRequestDto"];
+                    "text/json": components["schemas"]["UpdateTeamRequestDto"];
+                    "application/*+json": components["schemas"]["UpdateTeamRequestDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeamResponseDto"];
+                        "application/json": components["schemas"]["TeamResponseDto"];
+                        "text/json": components["schemas"]["TeamResponseDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query: {
+                    rowVersion: number | string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teams/{id}/members": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeamResponseDto"];
+                        "application/json": components["schemas"]["TeamResponseDto"];
+                        "text/json": components["schemas"]["TeamResponseDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teams/{id}/members/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description No Content */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teams/{id}/members/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeamResponseDto"];
+                        "application/json": components["schemas"]["TeamResponseDto"];
+                        "text/json": components["schemas"]["TeamResponseDto"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teams/{id}/members/{userId}/role": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AssignRoleRequestDto"];
+                    "text/json": components["schemas"]["AssignRoleRequestDto"];
+                    "application/*+json": components["schemas"]["AssignRoleRequestDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeamResponseDto"];
+                        "application/json": components["schemas"]["TeamResponseDto"];
+                        "text/json": components["schemas"]["TeamResponseDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teams/{id}/leader": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["HandOverTeamRequestDto"];
+                    "text/json": components["schemas"]["HandOverTeamRequestDto"];
+                    "application/*+json": components["schemas"]["HandOverTeamRequestDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeamResponseDto"];
+                        "application/json": components["schemas"]["TeamResponseDto"];
+                        "text/json": components["schemas"]["TeamResponseDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teams/{id}/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TeamRoleRequestDto"];
+                    "text/json": components["schemas"]["TeamRoleRequestDto"];
+                    "application/*+json": components["schemas"]["TeamRoleRequestDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeamResponseDto"];
+                        "application/json": components["schemas"]["TeamResponseDto"];
+                        "text/json": components["schemas"]["TeamResponseDto"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/teams/{id}/roles/{roleId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    roleId: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TeamRoleRequestDto"];
+                    "text/json": components["schemas"]["TeamRoleRequestDto"];
+                    "application/*+json": components["schemas"]["TeamRoleRequestDto"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeamResponseDto"];
+                        "application/json": components["schemas"]["TeamResponseDto"];
+                        "text/json": components["schemas"]["TeamResponseDto"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    roleId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["TeamResponseDto"];
+                        "application/json": components["schemas"]["TeamResponseDto"];
+                        "text/json": components["schemas"]["TeamResponseDto"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/users/{username}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    username: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["PublicProfileResponseDto"];
+                        "application/json": components["schemas"]["PublicProfileResponseDto"];
+                        "text/json": components["schemas"]["PublicProfileResponseDto"];
+                    };
+                };
+                /** @description Not Found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/plain": components["schemas"]["ProblemDetails"];
+                        "application/json": components["schemas"]["ProblemDetails"];
+                        "text/json": components["schemas"]["ProblemDetails"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/work-fields": {
         parameters: {
             query?: never;
@@ -979,12 +1557,24 @@ export interface components {
         AccessTokenResponseDto: {
             accessToken: string;
         };
+        AssignRoleRequestDto: {
+            /** Format: uuid */
+            roleId: null | string;
+        };
         CreateProjectRequestDto: {
             name: string;
             shortDescription: string;
-            fullDescription: string;
+            fullDescription: components["schemas"]["DescriptionBlockItemDto"][];
             workFieldIds: string[];
             tags?: null | string[];
+        };
+        CreateTeamRequestDto: {
+            name: string;
+            description: string;
+            /** Format: int32 */
+            maxMembers: number | string;
+            /** @default true */
+            isOpen: boolean;
         };
         CreateWorkFieldRequestDto: {
             name: string;
@@ -998,6 +1588,13 @@ export interface components {
             role: components["schemas"]["SessionRole"];
             onboardingStep: components["schemas"]["OnboardingStep"];
         };
+        DescriptionBlockItemDto: {
+            type: components["schemas"]["DescriptionBlockType"];
+            text: string;
+            language?: null | string;
+        };
+        /** @enum {unknown} */
+        DescriptionBlockType: "Header" | "Text" | "Code";
         GeneralInfoResponseDto: {
             bio: null | string;
             firstName: null | string;
@@ -1005,6 +1602,10 @@ export interface components {
             lastName: null | string;
             currentOccupation: null | string;
             currentCompany: null | string;
+        };
+        HandOverTeamRequestDto: {
+            /** Format: uuid */
+            userId: string;
         };
         LoginRequestDto: {
             email: string;
@@ -1019,6 +1620,16 @@ export interface components {
             status?: null | number | string;
             detail?: null | string;
             instance?: null | string;
+        };
+        ProfileResponseDto: {
+            username: null | string;
+            bio: null | string;
+            firstName: null | string;
+            middleName: null | string;
+            lastName: null | string;
+            currentOccupation: null | string;
+            currentCompany: null | string;
+            socialProfiles: components["schemas"]["SocialProfileItemDto"][];
         };
         ProjectListItemResponseDto: {
             /** Format: uuid */
@@ -1050,7 +1661,7 @@ export interface components {
             id: string;
             name: string;
             shortDescription: string;
-            fullDescription: string;
+            fullDescription: components["schemas"]["DescriptionBlockItemDto"][];
             tags: string[];
             workFields: components["schemas"]["ProjectWorkFieldResponseDto"][];
             /** Format: date-time */
@@ -1066,6 +1677,16 @@ export interface components {
             /** Format: uuid */
             id: string;
             name: string;
+        };
+        PublicProfileResponseDto: {
+            username: string;
+            bio: null | string;
+            firstName: null | string;
+            middleName: null | string;
+            lastName: null | string;
+            currentOccupation: null | string;
+            currentCompany: null | string;
+            socialProfiles: components["schemas"]["SocialProfileItemDto"][];
         };
         RegisterRequestDto: {
             email: string;
@@ -1107,14 +1728,85 @@ export interface components {
         SocialProfilesResponseDto: {
             socialProfiles: components["schemas"]["SocialProfileItemDto"][];
         };
+        TeamListItemResponseDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description: string;
+            leaderUsername: string;
+            /** Format: int32 */
+            memberCount: number | string;
+            /** Format: int32 */
+            maxMembers: number | string;
+            isOpen: boolean;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        TeamMemberResponseDto: {
+            /** Format: uuid */
+            userId: string;
+            username: string;
+            isLeader: boolean;
+            /** Format: uuid */
+            roleId: null | string;
+            /** Format: date-time */
+            joinedAt: string;
+        };
+        TeamPageResponseDto: {
+            items: components["schemas"]["TeamListItemResponseDto"][];
+            myTeam: null | components["schemas"]["TeamListItemResponseDto"];
+            /** Format: int32 */
+            totalCount: number | string;
+            /** Format: int32 */
+            page: number | string;
+            /** Format: int32 */
+            pageSize: number | string;
+        };
+        TeamResponseDto: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            projectId: string;
+            projectName: string;
+            name: string;
+            description: string;
+            /** Format: int32 */
+            maxMembers: number | string;
+            isOpen: boolean;
+            members: components["schemas"]["TeamMemberResponseDto"][];
+            roles: components["schemas"]["TeamRoleResponseDto"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: null | string;
+            /** Format: uint32 */
+            rowVersion: number | string;
+        };
+        TeamRoleRequestDto: {
+            name: string;
+        };
+        TeamRoleResponseDto: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+        };
         UpdateProjectRequestDto: {
             /** Format: uint32 */
             rowVersion: number | string;
             name: string;
             shortDescription: string;
-            fullDescription: string;
+            fullDescription: components["schemas"]["DescriptionBlockItemDto"][];
             workFieldIds: string[];
             tags?: null | string[];
+        };
+        UpdateTeamRequestDto: {
+            /** Format: uint32 */
+            rowVersion: number | string;
+            name: string;
+            description: string;
+            /** Format: int32 */
+            maxMembers: number | string;
+            isOpen: boolean;
         };
         UpdateWorkFieldRequestDto: {
             /** Format: uint32 */

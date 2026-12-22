@@ -7,18 +7,13 @@ import { ArrowRight, MailCheck } from 'lucide-react'
 import { useSession } from '@/app/session'
 import { Input } from '@/shared/components/ui/input'
 import { Button } from '@/shared/components/ui/button'
+import { newPassword, newPasswordHint } from './password'
 import { ResendVerification } from './ResendVerification'
 
 const schema = z
   .object({
     email: z.string().trim().max(254).pipe(z.email('Enter a valid email address.')),
-    password: z
-      .string()
-      .min(12, 'Use at least 12 characters.')
-      .max(64, 'Use at most 64 characters.')
-      .regex(/\p{Lu}/u, 'Include an uppercase letter.')
-      .regex(/\p{Ll}/u, 'Include a lowercase letter.')
-      .regex(/[0-9]/, 'Include a number.'),
+    password: newPassword,
     confirm: z.string(),
   })
   .refine(({ password, confirm }) => password === confirm, {
@@ -113,8 +108,8 @@ export function Registration() {
             {...register('password')}
           />
         </label>
-        <p id="password-help" className="text-xs text-muted-foreground">
-          12–64 characters, including uppercase and lowercase letters and a number.
+        <p id="password-help" className="text-sm text-muted-foreground">
+          {newPasswordHint}
         </p>
         {errors.password && <p role="alert">{errors.password.message}</p>}
         <label className="field">

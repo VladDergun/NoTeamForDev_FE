@@ -1,5 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm } from 'react-hook-form'
+import { Link } from 'react-router'
 import { z } from 'zod'
 import { useSession } from '@/app/session'
 import { ApiError } from '@/shared/api/client'
@@ -11,7 +12,8 @@ const schema = z.object({
   password: z.string().min(1, 'Enter your password.'),
 })
 
-export function LoginForm({ verified = false }: { verified?: boolean }) {
+/** @param props.notice Shown above the form, e.g. what the user just finished before signing in. */
+export function LoginForm({ notice }: { notice?: string }) {
   const { login } = useSession()
   const {
     register,
@@ -32,15 +34,11 @@ export function LoginForm({ verified = false }: { verified?: boolean }) {
   })
 
   return (
-    <form
-      onSubmit={submit}
-      noValidate
-      className="mx-auto mt-12 max-w-md space-y-5 rounded-3xl border bg-card p-8"
-    >
+    <form onSubmit={submit} noValidate className="account-card">
       <h1 className="text-3xl font-extrabold tracking-tight">Sign in</h1>
-      {verified && (
+      {notice && (
         <p role="status" className="text-sm text-muted-foreground">
-          Email verified. Your registration is complete. Sign in to get started.
+          {notice}
         </p>
       )}
       <label className="block text-sm font-bold">
@@ -56,6 +54,9 @@ export function LoginForm({ verified = false }: { verified?: boolean }) {
           {...register('password')}
         />
       </label>
+      <Link className="account-link" to="/forgot-password">
+        Forgot password?
+      </Link>
       {Object.entries(errors).map(([field, error]) => (
         <p key={field} role="alert" className="text-sm text-red-600 dark:text-red-300">
           {error.message}

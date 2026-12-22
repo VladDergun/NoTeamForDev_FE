@@ -5,13 +5,13 @@ import { ArrowRight } from 'lucide-react'
 import { useSession } from '@/app/session'
 import { Button } from '@/shared/components/ui/button'
 import { Progress } from '@/features/onboarding/Progress'
+import { UsernameFields, GeneralInfoFields, SocialFields } from '@/features/onboarding/StepFields'
+import type { ProfileFields } from '@/features/profile/ProfileInputs'
 import {
-  UsernameFields,
-  GeneralInfoFields,
-  SocialFields,
-  type ProfileFields,
-} from '@/features/onboarding/StepFields'
-import { saveStep, validationMessage, type ActiveStep } from '@/features/onboarding/save-step'
+  saveSection,
+  validationMessage,
+  type ProfileSection,
+} from '@/features/profile/save-section'
 
 export function OnboardingPage() {
   const { user } = useSession()
@@ -21,7 +21,7 @@ export function OnboardingPage() {
   return <StepForm key={user.onboardingStep} step={user.onboardingStep} />
 }
 
-function StepForm({ step }: { step: ActiveStep }) {
+function StepForm({ step }: { step: ProfileSection }) {
   const navigate = useNavigate()
   const { api, reloadUser } = useSession()
   const form = useForm<ProfileFields>({
@@ -53,7 +53,7 @@ function StepForm({ step }: { step: ActiveStep }) {
       }
 
       const result = values
-        ? await saveStep(api, step, values)
+        ? await saveSection(api, step, values)
         : await api.POST('/api/profile/onboarding/skip', { body: { step } })
 
       if (result.response.ok) {
@@ -79,7 +79,7 @@ function StepForm({ step }: { step: ActiveStep }) {
   }
 
   return (
-    <section className="account-card max-w-xl">
+    <section className="account-card max-w-3xl">
       <Progress step={step} />
       <FormProvider {...form}>
         <form onSubmit={form.handleSubmit((values) => advance(values))}>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { CodeXml, LogOut, Moon, Sun } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { toast, Toaster } from 'sonner'
@@ -17,7 +17,7 @@ export function Layout() {
   return (
     <>
       <header className="border-b bg-card">
-        <div className="mx-auto flex min-h-18 max-w-6xl flex-wrap items-center gap-2 px-4 py-3 sm:gap-3 sm:px-5">
+        <div className="shell flex min-h-18 flex-wrap items-center gap-2 py-3 sm:gap-4">
           <Link
             to="/"
             className="mr-auto flex items-center gap-2 text-lg font-extrabold tracking-tight"
@@ -28,11 +28,8 @@ export function Layout() {
             <span className="max-sm:sr-only">NoTeamForDev</span>
           </Link>
           {user?.role === 'admin' && (
-            <NavLink
-              to="/admin/projects"
-              className="text-sm font-bold aria-[current=page]:text-primary"
-            >
-              Drafts
+            <NavLink to="/admin" className="text-sm font-bold aria-[current=page]:text-primary">
+              Admin
             </NavLink>
           )}
           <Button
@@ -77,10 +74,14 @@ export function Layout() {
           )}
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-5 py-8">
+      <main className="shell py-8 lg:py-10">
         <Outlet />
       </main>
-      <Toaster theme={dark ? 'dark' : 'light'} />
+      <Toaster
+        theme={dark ? 'dark' : 'light'}
+        style={{ '--width': '26rem' } as CSSProperties}
+        toastOptions={{ style: { fontSize: '0.9375rem', padding: '1.125rem' } }}
+      />
     </>
   )
 }
